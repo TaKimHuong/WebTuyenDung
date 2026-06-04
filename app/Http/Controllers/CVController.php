@@ -7,6 +7,9 @@ use App\Http\Services\CVAnalyzerService;
 use Illuminate\Http\Request;
 use App\Models\Category;
 use App\Models\JobPosting;
+use App\Models\Resume;
+use Illuminate\Support\Facades\Auth;
+
 
 class CVController extends Controller
 {
@@ -116,6 +119,44 @@ class CVController extends Controller
 
     public function index()
     {
-        return view('candidate.cv.rcmcv');
+        $user = Auth::user();
+        $resume = null;
+
+        if ($user && $user->candidate) {
+            $resume = Resume::where('candidate_id', $user->candidate->candidate_id)->first();
+        }
+
+        return view('candidate.cv.rcmcv', compact('resume'));
+    }
+
+    public function templates(Request $request)
+    {
+        $resumeId = $request->query('resume_id');
+
+        $resume = Resume::find($resumeId);
+
+        // 3. Dự phòng: Nếu không tìm thấy bằng ID trên URL, tự động tìm CV mới nhất của ứng viên này
+        if (!$resume) {
+            $user = Auth::user();
+            if ($user && $user->candidate) {
+                $resume = Resume::where('candidate_id', $user->candidate->candidate_id)
+                                ->latest();
+            }
+        }
+
+        return view('candidate.cv.template', compact('resume'));
+    }
+
+    public function preview($template)
+    {
+        $validTemplates = ['professional', 'professional1', 'professional2', 'professional3'];
+
+        if (!in_array($template, $validTemplates)) {
+            abort(404, 'Mẫu CV không tồn tại');
+        }
+
+        return view('candidate.cv.preview', [
+            'template_name' => $template
+        ]);
     }
 }

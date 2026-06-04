@@ -148,11 +148,6 @@ class HomeController extends Controller
         $totalCompanies = Employer::count();
 
 
-
-        // =========================================
-        // TOP 3 CÔNG TY TUYỂN NHIỀU NHẤT
-        // =========================================
-
         $featuredCompanies = Employer::withCount([
                 'jobs' => function ($query) {
 

@@ -8,7 +8,7 @@
 @section('content')
 
 <!-- SEARCH -->
-    <div class="job-search-section py-5">
+    <div class="job-search-section py-5" id="tinh-cach">
         <div class="container search-container">
             <form action="{{ route('jobs.index') }}" method="GET" class="search-box">
                 <div class="search-content">

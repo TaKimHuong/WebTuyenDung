@@ -8,7 +8,7 @@
 
 @section('content')
 
-<div class="career-container">
+<div class="career-container" id="cau-hoi">
 
     <!-- HERO -->
     <div class="career-hero">

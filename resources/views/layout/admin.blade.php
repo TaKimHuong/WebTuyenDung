@@ -300,14 +300,15 @@
         </div>
 
         <div class="logout">
-
-            <a href="/logout">
-
+            <a href="{{ route('logout') }}" 
+            onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
                 <i class="fa fa-right-from-bracket"></i>
                 <span>Đăng xuất</span>
-
             </a>
-
+            
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+                @csrf
+            </form>
         </div>
 
     </div>

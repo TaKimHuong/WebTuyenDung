@@ -9,6 +9,12 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
+    <!-- của phẩn cv -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+
+
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
@@ -299,7 +305,7 @@
         </a>
 
         <a href="{{ route('cv.index') }}"
-           class="nav-item">
+           class="nav-item {{ request()->routeIs('cv.index') ? 'active' : '' }}">
             CV
         </a>
 

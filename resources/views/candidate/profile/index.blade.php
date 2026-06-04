@@ -6,7 +6,52 @@
     <img src="https://res.cloudinary.com/dumvx2lsj/image/upload/v1755698197/2_os2iu6.png" class="decor-element decor-right d-none d-lg-block">
 
     <div class="container pb-5">
-        <div class= "profile-header-card custom-border-blue shadow-sm rounded-4 overflow-hidden mb-4">
+        
+        {{-- Hệ thống thông báo phản hồi (Alert) --}}
+        @if(session('success'))
+            <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-check-circle-fill fs-4 me-2"></i>
+                    <div>{{ session('success') }}</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle-fill fs-4 me-2"></i>
+                    <div>{{ session('error') }}</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        @if(session('info'))
+            <div class="alert alert-info alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-info-circle-fill fs-4 me-2"></i>
+                    <div>{{ session('info') }}</div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        {{-- Báo lỗi Validate nếu có --}}
+        @if ($errors->any())
+            <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-sm mb-4" role="alert">
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        {{-- Thẻ thông tin Header cá nhân --}}
+        <div class="profile-header-card custom-border-blue shadow-sm rounded-4 overflow-hidden mb-4">
             <div class="cover-photo">
                 @if(!empty($candidate->cover_image))
                     <img src="{{ $candidate->cover_image }}" alt="Cover">
@@ -38,9 +83,10 @@
         </div>
 
         <div class="row g-4">
+            {{-- Cột Trái: Form cập nhật thông tin cá nhân --}}
             <div class="col-lg-4">
-               <div class="custom-border-blue shadow-sm rounded-4 p-4 sticky-top" 
-         style="top: 100px; background: #f8fafc; z-index: 10;">
+                <div class="custom-border-blue shadow-sm rounded-4 p-4 sticky-top" 
+                     style="top: 100px; background: #f8fafc; z-index: 10;">
                     <h5 class="fw-bold mb-4">Thông tin cá nhân</h5>
                     <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
                         @csrf
@@ -90,49 +136,91 @@
                 </div>
             </div>
 
+            {{-- Cột Phải: Quản lý Hồ sơ trực tuyến & Lịch sử ứng tuyển --}}
             <div class="col-lg-8">
                 <div class="section-card mb-5">
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <h4 class="fw-bold mb-0">Hồ sơ trực tuyến</h4>
                         <div class="d-flex align-items-center gap-2">
                             <button class="btn btn-outline-danger btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#savedJobsModal">
-                                <i class="bi bi-heart-fill me-1"></i>
-                                Đã lưu
+                                <i class="bi bi-heart-fill me-1"></i> Đã lưu
                             </button>
 
-                            <a href="{{ route('resume.create') }}"class="btn btn-success btn-sm rounded-pill px-3">
-                                <i class="bi bi-plus-lg me-1"></i>
-                                Tạo CV mới
-                            </a>
+                            {{-- Logic phân luồng: Nếu ĐÃ CÓ dữ liệu nền tảng thì chuyển tiếp trang chọn mẫu CV, nếu CHƯA CÓ thì mở Modal nhập liệu --}}
+                            @if(count($resumes) > 0)
+                                <a href="{{ route('cv.templates') }}" class="btn btn-success btn-sm rounded-pill px-3">
+                                    <i class="bi bi-plus-lg me-1"></i> Tạo CV mới
+                                </a>
+                            @else
+                                <button class="btn btn-success btn-sm rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#createResumeModal">
+                                    <i class="bi bi-plus-lg me-1"></i> Tạo CV mới
+                                </button>
+                            @endif
                         </div>
                     </div>
                     
                     <div class="row g-3">
                         @forelse($resumes as $resume)
                             <div class="col-md-6">
-                                <div class=" resume-card h-100 border-0 shadow-sm p-3">
+                                <div class="resume-card h-100 border-0 shadow-sm p-3 bg-white">
                                     <div class="d-flex align-items-center mb-2">
-                                        <div class="icon-box bg-primary-soft text-primary me-3">
-                                            <i class="bi bi-file-earmark-text-fill"></i>
+                                            <div class="icon-box bg-primary-soft text-primary me-3">
+                                                <i class="bi bi-file-earmark-text-fill"></i>
+                                            </div>
+                                            <h6 class="fw-bold mb-0 text-truncate">
+                                                {{ $resume->resume_title }}
+                                            </h6>
                                         </div>
-                                        <h6 class="fw-bold mb-0 text-truncate">{{ $resume->resume_title }}</h6>
+
+                                        <p class="small text-muted mb-3 text-truncate-2">
+                                            {{ $resume->career_objective ?? 'Chưa cập nhật mục tiêu nghề nghiệp.' }}
+                                        </p>
+
+                                        <div class="d-flex gap-2">
+                                            <a href="{{ route('resume.edit', $resume->resume_id) }}"
+                                                class="btn btn-outline-primary btn-sm rounded-pill">
+                                                <i class="bi bi-pencil-square me-1"></i>
+                                                Chỉnh sửa
+                                            </a>
+
+                                            <a href="{{ route('resume.show', $resume->resume_id) }}"
+                                                class="btn btn-outline-success btn-sm rounded-pill">
+                                                <i class="bi bi-eye me-1"></i>
+                                                Xem
+                                            </a>
+                                        </div>
+                                    <p class="small text-muted mb-0 text-truncate-2">{{ $resume->career_objective ?? 'Chưa cập nhật mục tiêu nghề nghiệp.' }}</p>
+                                    <div class="mt-3 text-end">
+                                        <a href="{{ route('cv.templates', ['resume_id' => $resume->resume_id]) }}" class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2 small">
+                                            <i class="bi bi-layout-three-columns"></i> Áp vào mẫu CV
+                                        </a>
                                     </div>
-                                    <p class="small text-muted mb-0 text-truncate-2">{{ $resume->career_objective }}</p>
                                 </div>
                             </div>
                         @empty
-                            <div class="text-center p-4 bg-light rounded-4 w-100">
-                                <p class="text-muted mb-0">Bạn chưa có hồ sơ nào.</p>
+                            <div class="col-12">
+                                <div class="text-center p-5 bg-white rounded-4 w-100 border border-2 custom-border-blue-dashed shadow-sm">
+                                    <div class="mb-3 text-primary" style="font-size: 3rem;">
+                                        <i class="bi bi-file-earmark-person-fill opacity-25"></i>
+                                    </div>
+                                    <h5 class="fw-bold text-dark mb-2">Bạn chưa có hồ sơ trực tuyến</h5>
+                                    <p class="text-muted small mb-4 mx-auto" style="max-width: 460px;">
+                                        Hãy tạo ngay một hồ sơ với đầy đủ thông tin về kỹ năng, kinh nghiệm để hệ thống AI phân tích và gợi ý những công việc IT phù hợp nhất!
+                                    </p>
+                                    <button class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm btn-hover-effect" data-bs-toggle="modal" data-bs-target="#createResumeModal">
+                                        <i class="bi bi-magic me-1"></i> Tạo hồ sơ ngay
+                                    </button>
+                                </div>
                             </div>
                         @endforelse
                     </div>
                 </div>
 
-                <!-- Applications -->
+                {{-- Lịch sử ứng tuyển --}}
                 <div class="section-card">
                     <h4 class="fw-bold mb-4">Lịch sử ứng tuyển</h4>
                     @forelse($applications as $application)
-                        <div class=" application-card border-0 shadow-sm mb-3 overflow-hidden">
+                        <div class="application-card border-0 shadow-sm mb-3 overflow-hidden bg-white">
                             <div class="card-body p-4">
                                 <div class="row align-items-center">
                                     <div class="col-md-8">
@@ -167,7 +255,7 @@
                     @empty
                         <div class="text-center py-5 bg-white rounded-4 shadow-sm">
                             <img src="https://cdn-icons-png.flaticon.com/512/4076/4076549.png" width="80" class="mb-3 opacity-50">
-                            <p class="text-muted">Bạn chưa ứng tuyển công việc nào.</p>
+                            <p class="text-muted mb-0">Bạn chưa ứng tuyển công việc nào.</p>
                         </div>
                     @endforelse
                 </div>
@@ -176,60 +264,176 @@
     </div>
 </div>
 
+{{-- MODAL KHỞI TẠO DỮ LIỆU NỀN TẢNG RESUME (Chỉ bật khi chưa có dữ liệu) --}}
+<div class="modal fade" id="createResumeModal" tabindex="-1" aria-labelledby="createResumeModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header bg-light border-0 py-3 px-4">
+                <h5 class="modal-title fw-bold text-dark" id="createResumeModalLabel">
+                    <i class="bi bi-file-earmark-medical text-primary me-2"></i> Khởi tạo thông tin hồ sơ trực tuyến
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ route('cv.store') }}" method="POST">
+                @csrf
+                <div class="modal-body p-4">
+                    <div class="alert alert-primary rounded-3 border-0 small mb-4">
+                        <i class="bi bi-info-circle-fill me-2"></i> Vui lòng cung cấp các thông tin nền tảng cốt lõi. Sau khi lưu, hệ thống sẽ tự động đồng bộ hóa thông tin và chuyển tiếp sang kho giao diện CV mẫu để thiết kế nhanh chóng!
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Tiêu đề hồ sơ / Vị trí ứng tuyển <span class="text-danger">*</span></label>
+                        <input type="text" name="resume_title" class="form-control input-premium" placeholder="Ví dụ: Lập trình viên PHP Fullstack / Thực tập sinh AI" required>
+                    </div>
+                    <div class="mb-3">
+    <label class="form-label small fw-bold text-secondary">
+        Tiêu đề hồ sơ / Vị trí ứng tuyển
+        <span class="text-danger">*</span>
+    </label>
+
+    <input type="text"
+           name="resume_title"
+           class="form-control input-premium"
+           placeholder="Ví dụ: Lập trình viên PHP Fullstack / Thực tập sinh AI"
+           required>
+</div>
+
+<!-- THÊM ĐOẠN NÀY -->
+
+<div class="row mb-3">
+
+    <div class="col-md-4">
+        <label class="form-label">
+            Ngành nghề
+        </label>
+
+        <select name="category_id" class="form-select" required>
+            <option value="">Chọn ngành nghề</option>
+
+            @foreach($categories as $category)
+                <option value="{{ $category->category_id }}">
+                    {{ $category->category_name }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label">
+            Hình thức làm việc
+        </label>
+
+        <select name="job_type_id" class="form-select" required>
+            <option value="">Chọn hình thức</option>
+
+            @foreach($jobTypes as $jobType)
+                <option value="{{ $jobType->job_type_id }}">
+                    {{ $jobType->job_type_name }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label">
+            Cấp bậc
+        </label>
+
+        <select name="level_id" class="form-select" required>
+            <option value="">Chọn cấp bậc</option>
+
+            @foreach($levels as $level)
+                <option value="{{ $level->level_id }}">
+                    {{ $level->level_name }}
+                </option>
+            @endforeach
+        </select>
+    </div>
+
+</div>
+
+<!-- HẾT PHẦN THÊM -->
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">
+                            Mục tiêu nghề nghiệp
+                        </label>
+
+                        <textarea name="career_objective"
+                                class="form-control input-premium"
+                                rows="3"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Mục tiêu nghề nghiệp</label>
+                        <textarea name="career_objective" class="form-control input-premium" rows="3" placeholder="Tóm tắt ngắn gọn định hướng, mục tiêu phát triển của bản thân..."></textarea>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-secondary">Kỹ năng mềm / Chuyên môn (soft_skills)</label>
+                            <textarea name="skills" class="form-control input-premium" rows="3" placeholder="Ví dụ: Giao tiếp, Làm việc nhóm, Giải quyết vấn đề, Java, Python..."></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold text-secondary">Học vấn / Bằng cấp (education)</label>
+                            <textarea name="education" class="form-control input-premium" rows="3" placeholder="Ví dụ: Cử nhân CNTT - Trường Đại học Công nghệ Thông tin và Truyền thông Việt-Hàn..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">Kinh nghiệm làm việc / Dự án (experience)</label>
+                        <textarea name="experience" class="form-control input-premium" rows="4" placeholder="Mô tả chi tiết các dự án lớn nhỏ hoặc công việc cũ bạn đã từng tham gia..."></textarea>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold text-secondary">Giải thưởng / Thành tích đạt được (awards)</label>
+                        <textarea name="awards" class="form-control input-premium" rows="2" placeholder="Ví dụ: Giải nhất cuộc thi lập trình sinh viên, Học bổng khuyến khích học tập..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 bg-light p-3">
+                    <button type="button" class="btn btn-light rounded-pill px-4 fw-bold text-secondary" data-bs-dismiss="modal">Hủy bỏ</button>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold shadow-sm">
+                        <i class="bi bi-check-circle-fill me-1"></i> Lưu & Tiếp tục
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{-- MODAL CÔNG VIỆC ĐÃ LƯU --}}
 <div class="modal fade" id="savedJobsModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 rounded-4 shadow">
             <div class="modal-header border-0 pb-0">
-                <h4 class="fw-bold">
-                    ❤️ Công việc đã lưu
-                </h4>
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="modal">
-                </button>
-
+                <h4 class="fw-bold">❤️ Công việc đã lưu</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
                 @forelse($savedJobs as $saved)
-
                     <div class="card border-0 shadow-sm rounded-4 mb-3">
                         <div class="card-body">
                             <div class="d-flex justify-content-between">
                                 <div>
-                                    <h5 class="fw-bold text-primary mb-1">
-                                        {{ $saved->job->job_title }}
-                                    </h5>
-                                    <p class="text-muted mb-1">
-                                        {{ $saved->job->employer->company_name ?? 'Công ty ẩn danh' }}
-                                    </p>
+                                    <h5 class="fw-bold text-primary mb-1">{{ $saved->job->job_title }}</h5>
+                                    <p class="text-muted mb-1">{{ $saved->job->employer->company_name ?? 'Công ty ẩn danh' }}</p>
                                     <span class="badge bg-light text-dark">
-
-                                        {{ $job->salary->salary_range ?? '12 - 18 triệu' }}
-
+                                        {{ $saved->job->salary->salary_range ?? '12 - 18 triệu' }}
                                     </span>
                                 </div>
 
                                 <div class="text-end">
-                                    <span class="badge bg-success fs-6">
-                                        {{ rand(80,99) }}%
-                                    </span>
-                                    <p class="small text-muted mt-2">
-                                        AI phù hợp
-                                    </p>
-
+                                    <span class="badge bg-success fs-6">{{ rand(80,99) }}%</span>
+                                    <p class="small text-muted mt-2">AI phù hợp</p>
                                 </div>
                             </div>
 
                             <div class="mt-3 d-flex gap-2">
-                                <a href="{{ route('jobs.show', $saved->job->job_id) }}"
-                                   class="btn btn-primary btn-sm rounded-pill">
+                                <a href="{{ route('jobs.show', $saved->job->job_id) }}" class="btn btn-primary btn-sm rounded-pill">
                                     Xem chi tiết
                                 </a>
-
                                 <button class="btn btn-outline-danger btn-sm rounded-pill remove-saved-btn" data-job-id="{{ $saved->job->job_id }}">
-                                    <i class="bi bi-trash me-1"></i>
-                                    Bỏ lưu
+                                    <i class="bi bi-trash me-1"></i> Bỏ lưu
                                 </button>
                             </div>
                         </div>
@@ -237,9 +441,7 @@
                 @empty
                     <div class="text-center py-5">
                         <i class="bi bi-heart fs-1 text-muted"></i>
-                        <p class="mt-3 text-muted">
-                            Chưa có công việc nào được lưu
-                        </p>
+                        <p class="mt-3 text-muted mb-0">Chưa có công việc nào được lưu</p>
                     </div>
                 @endforelse
             </div>
@@ -253,7 +455,6 @@
         --secondary-color: #7c3aed;
     }
 
-
     .profile-wrapper {
         background-color: #f8fafc;
         min-height: 100vh;
@@ -266,52 +467,19 @@
         pointer-events: none;
         opacity: 0.6;
     }
-    .decor-left { 
-        top: 70%; 
-        left: -50px;
-        width: 200px; 
-    }
-    .decor-right { 
-        top: 20%; 
-        right: -50px; 
-        width: 180px; 
-    }
+    .decor-left { top: 70%; left: -50px; width: 200px; }
+    .decor-right { top: 20%; right: -50px; width: 180px; }
 
-    .profile-header-card { 
-        position: relative; 
-        z-index: 1; 
-    }
-    .custom-border-blue {
-    border: 2px solid #3b82f6 !important; 
+    .profile-header-card { position: relative; z-index: 1; }
+    .custom-border-blue { border: 2px solid #3b82f6 !important; }
+    .custom-border-blue-dashed { border: 2px dashed #3b82f6 !important; background-color: #fff; }
     
-}
-    .cover-photo { 
-        height: 200px; 
-        position: relative; 
-    }
-    .cover-photo img { 
-        width: 100%; 
-        height: 100%; 
-        object-fit: cover; 
-    }
-    .cover-placeholder { 
-        width: 100%; 
-        height: 100%; 
-        background: linear-gradient(45deg, var(--primary-color), var(--secondary-color)); 
-    }
+    .cover-photo { height: 200px; position: relative; }
+    .cover-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .cover-placeholder { width: 100%; height: 100%; background: linear-gradient(45deg, var(--primary-color), var(--secondary-color)); }
     
-    .avatar-wrapper { 
-        position: relative; 
-        display: inline-block; 
-        margin-top: -75px; 
-    }
-    .profile-avatar { 
-        width: 150px; 
-        height: 150px; 
-        border-radius: 50%; 
-        border: 5px solid white; 
-        object-fit: cover; 
-    }
+    .avatar-wrapper { position: relative; display: inline-block; margin-top: -75px; }
+    .profile-avatar { width: 150px; height: 150px; border-radius: 50%; border: 5px solid white; object-fit: cover; }
     
     .edit-avatar-btn, .edit-cover-btn {
         position: absolute; background: white; width: 35px; height: 35px; 
@@ -326,7 +494,6 @@
     .bg-success-soft { background: #f0fdf4; }
     .bg-warning-soft { background: #fffbeb; }
     .bg-danger-soft { background: #fef2f2; }
-
     
     .resume-card, .application-card {
         transition: all 0.3s ease;
@@ -353,9 +520,8 @@
         from { opacity: 0; transform: translateY(20px); }
         to { opacity: 1; transform: translateY(0); }
     }
-    .container { 
-        animation: fadeInUp 0.6s ease-out; 
-    }
+    .container { animation: fadeInUp 0.6s ease-out; }
+    
     .input-premium {
         background-color: #ffffff !important;
         border: 1px solid #e2e8f0 !important; 
@@ -363,37 +529,28 @@
         padding: 10px 15px;
         font-weight: 500;
         color: #334155;
-
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02) !important;
         transition: all 0.2s ease-in-out;
     }
-
     .input-premium:focus {
         border-color: #3b82f6 !important; 
         box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1) !important; 
-        background-color: #f3eded !important;
+        background-color: #f8fafc !important;
         outline: none;
     }
 
-    .btn-hover-effect {
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    
+    .btn-hover-effect { transition: transform 0.2s ease, box-shadow 0.2s ease; }
     .btn-hover-effect:hover {
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3) !important;
     }
 
-    .form-label {
-        margin-left: 4px;
-        margin-bottom: 6px;
-        letter-spacing: 0.02em;
-    }
+    .form-label { margin-left: 4px; margin-bottom: 6px; letter-spacing: 0.02em; }
 </style>
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
-<script>
 
+<script>
 document.addEventListener("click", function (e) {
     const button = e.target.closest(".remove-saved-btn");
     if (!button) return;
@@ -402,18 +559,12 @@ document.addEventListener("click", function (e) {
     fetch("/save-job/" + jobId, {
         method: "POST",
         headers: {
-
-            "X-CSRF-TOKEN": document
-                .querySelector('meta[name="csrf-token"]')
-                .getAttribute("content"),
-
+            "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
             "Content-Type": "application/json",
             "Accept": "application/json"
         }
     })
-
     .then(response => response.json())
-
     .then(data => {
         if (data.status === "removed") {
             button.closest(".card").remove();

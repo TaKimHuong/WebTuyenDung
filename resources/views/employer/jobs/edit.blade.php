@@ -151,6 +151,14 @@ textarea.form-control{
 
 </style>
 
+<nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb bg-transparent p-0 m-0 align-items-center">
+            <li class="breadcrumb-item">
+                <a href="/employer/jobs" class="text-decoration-none text-muted font-medium">Quản lý công việc</a>
+            </li>
+            <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Chỉnh sửa công việc</li>
+        </ol>
+    </nav>
 <div class="edit-job-card">
 
     <!-- HEADER -->

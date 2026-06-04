@@ -80,7 +80,7 @@
                                     Trạng thái
                                 </th>
 
-                                <th class="text-center py-3">
+                                <th class="text-center py-3" style="width:280px">
                                     Hành động
                                 </th>
 

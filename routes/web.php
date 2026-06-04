@@ -26,6 +26,7 @@ use App\Http\Controllers\EmployerController;
 use App\Http\Controllers\ApplicationController;
 use App\Http\Controllers\EmployerProfileController;
 use App\Http\Controllers\JobPostingController;
+use App\Http\Controllers\ResumeController;
 
 
 
@@ -121,8 +122,13 @@ Route::post('/chat', [ChatController::class, 'chat'])->name('chat');
 // trang cv 
 Route::get('/cv', [CVController::class, 'index'])->name('cv.index');
 // Đánh giá CV
+// Route::get('/cv/evaluate', [CVController::class, 'evaluate'])
+//      ->name('cv.evaluate');
+// Chỉ ai đăng nhập rồi mới vào được route này, chưa đăng nhập tự động bay sang trang login
 Route::get('/cv/evaluate', [CVController::class, 'evaluate'])
-     ->name('cv.evaluate');
+    ->name('cv.evaluate')
+    ->middleware('auth');
+
 
 Route::post('/cv/evaluate', [CVController::class, 'analyze'])
      ->name('cv.evaluate.analyze');
@@ -211,3 +217,42 @@ Route::prefix('admin')->group(function () {
 
     Route::get('/jobs/show/{id}', [AdminJobPostingController::class, 'show']);
 });
+
+
+// Xem CV theo mẫu
+Route::get('/preview-cv/{resume_id}/{template}', [App\Http\Controllers\ResumeController::class, 'preview'])
+     ->name('cv.preview');
+
+Route::get('/download-cv/{resume_id}/{template?}', [App\Http\Controllers\ResumeController::class, 'downloadPDF'])
+     ->name('cv.download.pdf');
+
+// Trang Gallery (Danh sách mẫu CV)
+Route::get('/cv/templates', [CvController::class, 'templates'])->name('cv.templates');
+
+// Trang Preview mẫu CV
+Route::get('/cv/preview/{template}', [CvController::class, 'preview'])->name('cv.preview');
+
+// Trang chỉnh sửa CV (sau này)
+Route::get('/cv/edit', [CvController::class, 'edit'])->name('cv.edit');
+
+Route::post('/cv/save-edited/{resume_id}', [App\Http\Controllers\ResumeController::class, 'saveEdited'])
+     ->name('cv.save.edited');
+
+// Route::middleware(['auth'])->group(function () {
+//     // Các route cũ của bạn...
+//     Route::get('/cv-templates', [CVController::class, 'templates'])->name('cv.templates');
+// Route::post('/profile/cv-store', [ProfileController::class, 'storeCV'])->name('cv.store');});
+
+Route::post('/cv/store', [ProfileController::class, 'storeResume'])->name('cv.store');
+Route::get('/cv/templates', [CVController::class, 'templates'])->name('cv.templates');
+// lưu link resume_link
+Route::post('/job/apply', [ApplicationController::class, 'storeApply'])->name('job.apply');
+
+Route::get('/resume/{id}/edit', [ResumeController::class, 'edit'])
+    ->name('resume.edit');
+
+Route::put('/resume/{id}', [ResumeController::class, 'update'])
+    ->name('resume.update');
+
+Route::get('/resume/{id}', [ResumeController::class, 'show'])
+    ->name('resume.show');

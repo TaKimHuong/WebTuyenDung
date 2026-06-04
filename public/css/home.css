@@ -1545,8 +1545,12 @@ canvas {
 }
 
 .press h2 {
-    color: #1b41e7;
+    color: #000000;
     margin-bottom: 20px;
+    font-size: 32px;
+    font-weight: bold;
+
+
 }
 
 .press-container {

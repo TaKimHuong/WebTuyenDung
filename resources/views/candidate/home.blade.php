@@ -547,12 +547,12 @@
     <h2>Báo chí nói về Good Job</h2>
 
     <div class="press-container" id="pressContainer">
-        <div class="press-item"><img src="https://upload.wikimedia.org/wikipedia/commons/0/0f/Vietnambiz_logo.png"></div>
-        <div class="press-item"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6e/Cafebiz_logo.png"></div>
-        <div class="press-item"><img src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Dautu_logo.png"></div>
-        <div class="press-item"><img src="https://upload.wikimedia.org/wikipedia/commons/8/8b/Genk_logo.png"></div>
-        <div class="press-item"><img src="https://upload.wikimedia.org/wikipedia/commons/5/5e/Kenh14_logo.png"></div>
-        <div class="press-item"><img src="https://upload.wikimedia.org/wikipedia/commons/2/2c/Theleader_logo.png"></div>
+        <div class="press-item"><img src="https://res.cloudinary.com/dumvx2lsj/image/upload/v1779960833/bao-tuoi-tre-online-1080x630_idczvj.png"></div>
+        <div class="press-item"><img src="https://res.cloudinary.com/dumvx2lsj/image/upload/v1779960880/t%E1%BA%A3i_xu%E1%BB%91ng_3_etgl8m.png"></div>
+        <div class="press-item"><img src="https://res.cloudinary.com/dumvx2lsj/image/upload/v1779960820/t%E1%BA%A3i_xu%E1%BB%91ng_vsmcn3.png"></div>
+        <div class="press-item"><img src="https://res.cloudinary.com/dumvx2lsj/image/upload/v1779960820/t%E1%BA%A3i_xu%E1%BB%91ng_vlhzie.jpg"></div>
+        <div class="press-item"><img src="https://res.cloudinary.com/dumvx2lsj/image/upload/v1779960820/t%E1%BA%A3i_xu%E1%BB%91ng_2_lti9ta.png"></div>
+        <div class="press-item"><img src="https://res.cloudinary.com/dumvx2lsj/image/upload/v1779960820/t%E1%BA%A3i_xu%E1%BB%91ng_1_nzvxve.png"></div>
         
     </div>
     </section>

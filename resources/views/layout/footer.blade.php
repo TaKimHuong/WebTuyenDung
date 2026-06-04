@@ -219,17 +219,17 @@
                 <p><a href="#gioi-thieu" class="disabled-link">Giới thiệu công ty</a></p>
                 <p><a href="#van-phong" class="disabled-link">Tham quan văn phòng</a></p>
                 <p><a href="#lien-he" class="disabled-link">Thông tin liên hệ</a></p>
-                <p><a href="#cau-hoi" class="disabled-link">Câu hỏi thường gặp</a></p>
+                <p><a href="{{ route('career.index') }}#cau-hoi" class="disabled-link">Câu hỏi thường gặp</a></p>
             </div>
             <div class="section">
                 <h2>Việc làm</h2>
-                <p><a href="#cong-viec" class="disabled-link">Công việc</a></p>
-                <p><a href="#tinh-cach" class="disabled-link">Bài test tính cách</a></p>
-                <p><a href="#cv" class="disabled-link">CV</a></p>
+                <p><a href="{{ route('jobs.index') }}#cong-viec" class="disabled-link">Công việc</a></p>
+                <p><a href="{{ route('mbti.home') }}#tinh-cach" class="disabled-link">Bài test tính cách</a></p>
+                <p><a href="{{ route('cv.index') }}#cv" class="disabled-link">CV</a></p>
             </div>
             <div class="section">
-                <h2>Tin tức & Sự kiện</h2>
-                <p><a href="#cam-nang" class="disabled-link">Cẩm nang</a></p>
+                <h2>Cẩm nang & Sự kiện</h2>
+                <p><a href="{{ route('career.index') }}#cau-hoi" class="disabled-link">Cẩm nang</a></p>
                 <p><a href="#su-kien" class="disabled-link">Sự kiện</a></p>
             </div>
         </div>

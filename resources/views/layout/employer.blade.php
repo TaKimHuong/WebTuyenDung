@@ -433,6 +433,17 @@
                 </span>
 
             </a>
+            <div class="logout">
+            <a href="{{ route('logout') }}" 
+            onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                <i class="fa fa-right-from-bracket"></i>
+                <span>Đăng xuất</span>
+            </a>
+            
+            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+                @csrf
+            </form>
+        </div>
 
         </div>
 
@@ -511,8 +522,16 @@
 
                 <div class="top-profile-info">
 
-                    <h6>
+                    <!-- <h6>
                         {{ auth()->user()->name }}
+                        {{ auth()->user()->employer->company_name ?? 'Employer' }}
+                    </h6> -->
+                    <h6>
+                        {{
+                            collect(explode(' ', auth()->user()->employer->company_name ?? 'Employer'))
+                                ->take(-1)
+                                ->implode(' ')
+                        }}
                     </h6>
 
                     <p>
